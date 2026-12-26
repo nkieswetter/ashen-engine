@@ -35,7 +35,9 @@ float visibility() {
     // The receiver triangle is a plane in orthographic shadow coordinates.
     // Compute derivatives before branching so helper lanes remain defined.
     vec3 plane = cross(dFdx(uv), dFdy(uv));
-    if (!shadows_on || any(lessThan(uv, vec3(0))) || any(greaterThan(uv, vec3(1))))
+    // The map is fitted to casters only. A receiver beyond its far depth can
+    // still be in shadow, so only the near side and the XY edges mean lit.
+    if (!shadows_on || any(lessThan(uv, vec3(0))) || any(greaterThan(uv.xy, vec2(1))))
         return 1.0;
     ivec2 size = textureSize(shadow_map, 0);
     vec2 texelPosition = uv.xy * vec2(size);
