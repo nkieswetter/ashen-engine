@@ -22,20 +22,23 @@ def sample_grid(image, camera, x_values, y_values, z=0):
 
 class ReceiverShadowTests(unittest.TestCase):
     def test_lit_floor_and_cast_contact(self):
-        world = Scene(sun=Sun((-1, -.5, .8)))
-        world.add(box(9, 9, .2), Material("#927b60"), (0, 0, -.2))
-        world.add(box(2, 2, 2), Material("#af8058"))
-        camera = Camera.look_at((5, -7, 4), (0, 0, 1))
-        with Renderer(640, 360, shadow_size=1536) as renderer:
-            on = renderer.render(world, camera)
-            off = renderer.render(world, camera, shadows=False)
-        difference = (off.astype(int) - on.astype(int)).max(axis=2)
-        well_lit = sample_grid(difference, camera, np.linspace(-2.7, 1.4, 57),
-                               np.linspace(-2.8, -1.7, 23))
-        self.assertLessEqual(np.mean(well_lit > 2), .005, "false shadows on the open floor")
-        for x in [np.linspace(1.05, 1.14, 9), np.linspace(1.65, 2.1, 9)]:
-            shadow = sample_grid(difference, camera, x, np.linspace(-.35, .35, 11))
-            self.assertGreater(np.mean(shadow > 30), .98, "lost cast shadow or contact")
+        # A floor that casts nothing lies partly beyond the fitted caster depth.
+        for floor_casts in (True, False):
+            with self.subTest(floor_casts=floor_casts):
+                world = Scene(sun=Sun((-1, -.5, .8)))
+                world.add(box(9, 9, .2), Material("#927b60"), (0, 0, -.2), casts_shadow=floor_casts)
+                world.add(box(2, 2, 2), Material("#af8058"))
+                camera = Camera.look_at((5, -7, 4), (0, 0, 1))
+                with Renderer(640, 360, shadow_size=1536) as renderer:
+                    on = renderer.render(world, camera)
+                    off = renderer.render(world, camera, shadows=False)
+                difference = (off.astype(int) - on.astype(int)).max(axis=2)
+                well_lit = sample_grid(difference, camera, np.linspace(-2.7, 1.4, 57),
+                                       np.linspace(-2.8, -1.7, 23))
+                self.assertLessEqual(np.mean(well_lit > 2), .005, "false shadows on the open floor")
+                for x in [np.linspace(1.05, 1.14, 9), np.linspace(1.65, 2.1, 9)]:
+                    shadow = sample_grid(difference, camera, x, np.linspace(-.35, .35, 11))
+                    self.assertGreater(np.mean(shadow > 30), .98, "lost cast shadow or contact")
 
     def test_tilted_receiver_in_moving_camera(self):
         world = Scene(sun=Sun((-1, -.4, .33)))
