@@ -1,3 +1,4 @@
+# Modified: overlap bounded PNG writes with ordered rendering.
 """Optional ordered passes for trusted packs. ABI 1, single-sample RGB8 display."""
 from contextlib import ExitStack
 from dataclasses import dataclass
@@ -9,7 +10,7 @@ from typing import Callable, Protocol
 import moderngl as gl
 import numpy as np
 from .renderer import Renderer
-from .output import save_png
+from ._png_writers import PngWriters
 
 VERSION = 1
 
@@ -54,8 +55,13 @@ def _reset(renderer):
     c.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
 
 
-def render(renderer: Renderer, pack: Pack, jobs):
-    """Run a single binding for (frame, new PNG) pairs. Return timings and trace."""
+def render(renderer: Renderer, pack: Pack, jobs, *, writers=3):
+    """Draw in order, returning a trace after all PNGs have been published.
+
+    Use writers=0 for the original synchronous path, e.g. if a stage reads
+    the previous frame's PNG. With 1–6 writers, files may appear out of order.
+    """
+    output = PngWriters(writers)
     if pack.version != VERSION:
         raise ValueError("Expected ordered pass version 1")
     init, draw = tuple(pack.prepare), tuple(pack.stages)
@@ -90,6 +96,7 @@ def render(renderer: Renderer, pack: Pack, jobs):
                 start = perf_counter()
                 stage()
                 trace['setup'][stage.__name__] = perf_counter()-start
+            stack.enter_context(output)
             for k, path, samples in plan:
                 start = perf_counter()
                 acc = np.zeros((renderer.height, renderer.width, 3), dtype=np.float32)
@@ -107,9 +114,10 @@ def render(renderer: Renderer, pack: Pack, jobs):
                     steps.append(step)
                 rgb = (acc/len(samples)+.5).astype('uint8')
                 drawn = perf_counter()
-                save_png(path, rgb)
-                trace['frames'].append(dict(frame=k, png=path.name, samples=steps,
-                                            draw_s=drawn-start, save_s=perf_counter()-drawn))
+                frame = dict(frame=k, png=path.name, samples=steps, draw_s=drawn-start)
+                output.submit(path, rgb, frame)
+                trace['frames'].append(frame)
         finally:
             _reset(renderer)
+    trace['writer'] = output.stats
     return trace
