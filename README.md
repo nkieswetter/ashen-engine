@@ -2,7 +2,7 @@
 
 **[Ashen](https://ashenengine.com/)** is a free 3D filmmaking engine for Windows. You direct the shot. Your AI writes the code. Your PC renders the film.
 
-[Watch films made with Ashen](https://ashenengine.com/creations/)
+[Watch films made with Ashen](https://ashenengine.com/creations/) · [Get the Ashen logo for your credits](brand/)
 
 **What would you like the audience to see?** Describe a shot in your own language. You can start with your own idea or try a film below.
 
@@ -47,6 +47,8 @@ If Python is missing or unsuitable, ask your assistant to check whether it can a
 Ashen needs no account. Downloads and some trust checks need internet. Once prepared, you can edit, make and play films locally offline. Check your assistant’s own connection, privacy, sharing and costs.
 
 ## What you can use
+
+Want to credit Ashen? The [official Undertow logo and usage guide](brand/) are free for personal and commercial production credits. Adding the logo is optional.
 
 See LICENSE.txt, NOTICE, NOTICES.md, CC-BY-4.0.txt and WHAT_CAN_I_DO.md in each download. Apache-2.0 covers eligible original software and guide text as listed. CC BY 4.0 covers the named pictures and textures. The USGS terrain and separately installed dependencies have their own terms. Keep the appropriate notices and attribution with anything you share.
 

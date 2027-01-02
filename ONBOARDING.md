@@ -61,6 +61,10 @@ Only for a requested and checked export, give a separate **Your MP4** / **MP4 ko
 
 Wait for them to watch. Ask “How did it look?” / “Nasıl göründü?” Wait. If playback pauses, try another compatible local player with them first. A pause alone does not establish a render fault. Once viewing is settled, ask “What would you like to change?” / “Neyi değiştirmek istersin?” Accept their own direction or a stop.
 
+## Optional Ashen logo and credits
+
+Only add a logo if the director asks. Use the [official Undertow logo and permission guide](https://github.com/nkieswetter/ashen-engine/tree/main/brand) in `brand/` at the repository root. Choose a transparent PNG or SVG for the background. Save it with the production, outside the verified kits. Keep the original take and preview a separate credited copy. The optional logo does not replace required artwork credits.
+
 ## Keep directing
 
 Copy the chosen take’s settings.json or saved script as the kit directs. Bridge controls cover camera drop, sun direction, stone tint and slate blocks. Preserve all earlier versions and change only what they request. Warmer stone after a camera drop keeps the drop. Check a matching full-quality picture and get consent for each new full film. Repeat all checks at equal quality against the intended settings. Compare matching frames and controls after viewing. Use Bridge’s comparison page only for a validated camera-only drop as BRIDGE.md allows. Save each take’s solo link, any requested export, project location and controls for tomorrow. Invite further changes or their own new film.
